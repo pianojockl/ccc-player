@@ -80,7 +80,7 @@ fun LiveConferenceDto.toDomain(): LiveConference = LiveConference(
                         nextTalk = room.talks?.next?.toDomain(),
                     )
                 },
-        ).filter { it.rooms.isNotEmpty() }
+        )
     }.filter { it.rooms.isNotEmpty() },
 )
 
