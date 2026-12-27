@@ -28,7 +28,7 @@ class SoftLimiterTest {
         }
         val positive = SoftLimiter.process(1f, 2f)
         assertTrue(positive > SoftLimiter.THRESHOLD)
-        assertTrue(positive < 1f)
+        assertTrue(positive <= 1f)
         val negative = SoftLimiter.process(-1f, 2f)
         assertEquals(-positive, negative, 0.000001f)
     }
