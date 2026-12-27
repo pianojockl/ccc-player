@@ -5,9 +5,9 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-}
+// Room schema export is disabled for 0.1.0: debug and release KSP run in the
+// same Gradle invocation and raced while writing the v1 schema. Enable it with
+// separate variant invocations once a first migration is needed.
 
 val releaseKeystorePath = System.getenv("RELEASE_KEYSTORE_FILE")
 val hasReleaseKeystore = releaseKeystorePath != null && file(releaseKeystorePath).exists()
