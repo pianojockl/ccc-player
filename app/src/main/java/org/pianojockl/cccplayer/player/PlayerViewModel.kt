@@ -8,6 +8,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -39,6 +40,7 @@ data class PlayerUiState(
     val resumeNotice: String? = null,
 )
 
+@androidx.annotation.OptIn(UnstableApi::class)
 class PlayerViewModel(
     application: Application,
     private val session: PlayerSession,
