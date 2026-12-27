@@ -85,8 +85,7 @@ fun ConferencePickerScreen(
                         val selected = conference.acronym == state.currentAcronym
                         ListItem(
                             modifier = Modifier.clickable {
-                                viewModel.select(conference.acronym)
-                                onBack()
+                                viewModel.select(conference.acronym, onBack)
                             },
                             headlineContent = {
                                 Text(

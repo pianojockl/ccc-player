@@ -71,10 +71,13 @@ class ConferencePickerViewModel(
         }
     }
 
-    fun select(acronym: String) {
+    fun select(acronym: String, onSaved: () -> Unit) {
         _state.update { it.copy(currentAcronym = acronym) }
         viewModelScope.launch {
+            // Keep the ViewModel (and its scope) alive until the write is done;
+            // popping the picker immediately would otherwise cancel this job.
             runCatching { settings.setSelectedConference(acronym) }
+            onSaved()
         }
     }
 }

@@ -13,6 +13,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.pianojockl.cccplayer.CccPlayerApplication
 import org.pianojockl.cccplayer.domain.WatchProgress
 import org.pianojockl.cccplayer.ui.formatDuration
@@ -182,7 +184,9 @@ class PlayerViewModel(
     fun commitVolume() {
         val value = _state.value.volumePercent
         viewModelScope.launch {
-            runCatching { settings.setVolumePercent(value) }
+            withContext(NonCancellable) {
+                runCatching { settings.setVolumePercent(value) }
+            }
         }
     }
 

@@ -42,7 +42,7 @@ class CccApi(
         val request = Request.Builder()
             .url(url)
             .header("Accept", "application/json")
-            .header("User-Agent", "CCCPlayer/0.1.1 (Android)")
+            .header("User-Agent", "CCCPlayer/0.1.2 (Android)")
             .build()
         try {
             client.newCall(request).execute().use { response ->

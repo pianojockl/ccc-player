@@ -4,7 +4,7 @@ Android-App (Kotlin, Jetpack Compose) für **media.ccc.de**: Aufzeichnungen nach
 Konferenz durchsuchen, Live-Streams schauen, Verlauf und Weiterschauen an der
 zuletzt gesehenen Stelle.
 
-**Status:** v0.1.1 – erste Testversion. Die Wiedergabe (MP4, HLS und
+**Status:** v0.1.2 – erste Testversion. Die Wiedergabe (MP4, HLS und
 Lautstärkeverstärkung) muss noch auf einem echten Android-Gerät geprüft werden;
 GitHub Actions baut, testet und lintet nur.
 
@@ -22,7 +22,7 @@ aktualisiert:
 - Minifizierter Release-Build (R8 + Resource-Shrinking), signiert mit dem
   geteilten Test-Keystore, damit neue Test-APKs über die vorherige Installation
   aktualisieren.
-- Versionierte APK (`ccc-player-0.1.1.apk`) und `mapping.txt.gz` liegen jeweils
+- Versionierte APK (`ccc-player-0.1.2.apk`) und `mapping.txt.gz` liegen jeweils
   als Release-Asset bei.
 - Installation: Datei aufs Gerät kopieren und öffnen, oder
   `adb install -r ccc-player.apk`.
