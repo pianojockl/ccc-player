@@ -38,7 +38,7 @@ class EventDetailViewModel(
     val state: StateFlow<EventDetailUiState> = _state.asStateFlow()
 
     init {
-        load(force = false)
+        load(force = true)
         viewModelScope.launch {
             repository.historyForEvent(slug).collect { entries ->
                 _state.update { it.copy(history = entries) }

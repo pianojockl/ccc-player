@@ -1,6 +1,7 @@
 package org.pianojockl.cccplayer.player
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.AudioAttributes
@@ -68,6 +69,7 @@ class PlayerViewModel(
 
     private var pendingResumeMs: Long = 0L
     private var resumeApplied: Boolean = session.live
+    private var saveGuardUntilElapsed: Long = 0L
     private var progressJob: Job? = null
     private var lastSaveAt: Long = 0L
 
@@ -218,6 +220,10 @@ class PlayerViewModel(
     private fun applyPendingResume() {
         if (resumeApplied) return
         resumeApplied = true
+        // Give ExoPlayer time to finish applying the seek before any ticker/stop
+        // save reads currentPosition; otherwise a fresh resume could be replaced
+        // by the initial 0 ms position.
+        saveGuardUntilElapsed = SystemClock.elapsedRealtime() + RESUME_SAVE_GUARD_MS
         if (pendingResumeMs <= 0L) return
         val duration = resolvedDuration()
         val target = WatchProgress.clampResume(pendingResumeMs, duration)
@@ -232,6 +238,9 @@ class PlayerViewModel(
         }
         pendingResumeMs = 0L
     }
+
+    private fun saveAllowed(ended: Boolean): Boolean =
+        ended || SystemClock.elapsedRealtime() >= saveGuardUntilElapsed
 
     private suspend fun refreshTick() {
         val duration = resolvedDuration()
@@ -264,9 +273,10 @@ class PlayerViewModel(
     private fun maybeSave(ended: Boolean = false) {
         if (session.live || !resumeApplied) return
         if (session.eventSlug.isBlank() || session.language.isBlank()) return
+        val isEnded = ended || player.playbackState == Player.STATE_ENDED
+        if (!saveAllowed(isEnded)) return
         val position = player.currentPosition.coerceAtLeast(0L)
         val duration = resolvedDuration()
-        val isEnded = ended || player.playbackState == Player.STATE_ENDED
         progressJob?.cancel()
         progressJob = viewModelScope.launch {
             runCatching {
@@ -287,14 +297,16 @@ class PlayerViewModel(
             val position = player.currentPosition.coerceAtLeast(0L)
             val duration = resolvedDuration()
             val ended = player.playbackState == Player.STATE_ENDED
-            runBlocking(Dispatchers.IO) {
-                runCatching {
-                    repository.recordProgress(
-                        meta = session.playbackMeta,
-                        positionMs = position,
-                        durationMs = duration,
-                        ended = ended,
-                    )
+            if (saveAllowed(ended)) {
+                runBlocking(Dispatchers.IO) {
+                    runCatching {
+                        repository.recordProgress(
+                            meta = session.playbackMeta,
+                            positionMs = position,
+                            durationMs = duration,
+                            ended = ended,
+                        )
+                    }
                 }
             }
         }
@@ -306,5 +318,6 @@ class PlayerViewModel(
     companion object {
         const val MAX_VOLUME_PERCENT = 200
         private const val SAVE_INTERVAL_MS = 3_000L
+        private const val RESUME_SAVE_GUARD_MS = 1_500L
     }
 }

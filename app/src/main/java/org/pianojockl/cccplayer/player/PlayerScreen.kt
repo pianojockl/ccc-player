@@ -25,6 +25,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BrightnessHigh
 import androidx.compose.material.icons.filled.BrightnessLow
+import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.Forward30
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -167,8 +169,9 @@ fun PlayerScreen(
             viewModel.clearResumeNotice()
         }
     }
-    LaunchedEffect(controlsVisible, state.isPlaying, state.buffering, state.error) {
-        if (controlsVisible && state.isPlaying && !state.buffering && state.error == null) {
+    val scrubbing = scrubMs != null
+    LaunchedEffect(controlsVisible, state.isPlaying, state.buffering, state.error, scrubbing) {
+        if (controlsVisible && state.isPlaying && !state.buffering && state.error == null && !scrubbing) {
             delay(3_500L)
             controlsVisible = false
         }
@@ -546,7 +549,7 @@ private fun GestureHudPill(hud: GestureHud, modifier: Modifier = Modifier) {
     ) {
         when (hud) {
             is GestureHud.Seek -> HudContent(
-                icon = if (hud.deltaMs >= 0L) Icons.Filled.Forward30 else Icons.Filled.Replay10,
+                icon = if (hud.deltaMs >= 0L) Icons.Filled.FastForward else Icons.Filled.FastRewind,
                 title = seekDeltaLabel(hud.deltaMs),
                 subtitle = "Springe zu ${formatDuration(hud.targetMs)}",
                 progress = null,

@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -47,9 +46,15 @@ class RecordingsViewModel(
             load(acronym, force = false, fullLoading = true)
             settings.selectedConference
                 .filterNotNull()
-                .drop(1)
                 .distinctUntilChanged()
-                .collect { load(it, force = false, fullLoading = true) }
+                .collect { selected ->
+                    // The initial emission is usually the acronym we just loaded.
+                    // If the picker changed it while the first request was running,
+                    // this still picks that newer selection up.
+                    if (selected != _state.value.selectedAcronym) {
+                        load(selected, force = false, fullLoading = true)
+                    }
+                }
         }
         viewModelScope.launch {
             repository.history.collect { entries ->
@@ -60,7 +65,8 @@ class RecordingsViewModel(
 
     fun refresh() {
         val acronym = _state.value.selectedAcronym ?: return
-        viewModelScope.launch { load(acronym, force = true, fullLoading = false) }
+        val hasEvents = _state.value.events.isNotEmpty()
+        viewModelScope.launch { load(acronym, force = true, fullLoading = !hasEvents) }
     }
 
     fun setQuery(query: String) {
